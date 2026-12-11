@@ -1,25 +1,62 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
 
+// ---- Version: one number, in package.json ("1.2.3"). versionCode = 1.2.3 -> 10203, so it always goes up.
+def appPackage = new JsonSlurper().parse(file('../../package.json'))
+def (verMajor, verMinor, verPatch) = (appPackage.version.tokenize('.') + ['0', '0']).take(3).collect { it.tokenize('-')[0] as int }
+def computedVersionCode = verMajor * 10000 + verMinor * 100 + verPatch
+
+// ---- Release signing: keystore.properties (local, never committed) or environment variables (CI).
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile)) }
+def signingValue = { String key, String envName -> keystoreProps.getProperty(key) ?: System.getenv(envName) }
+def releaseStoreFile = signingValue('storeFile', 'AIBRIEF_KEYSTORE_PATH')
+def hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
+
 android {
-    namespace "com.aibrief.app"
-    compileSdk rootProject.ext.compileSdkVersion
+    namespace = "com.aibrief.app"
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.aibrief.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : computedVersionCode
+        versionName appPackage.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'AIBRIEF_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'AIBRIEF_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'AIBRIEF_KEY_PASSWORD')
+            }
         }
     }
     buildTypes {
+        debug {
+            // Debug builds may talk to a local http:// server while developing.
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
+        }
         release {
-            minifyEnabled false
+            // Release builds only ever use encrypted (https) connections.
+            manifestPlaceholders = [usesCleartextTraffic: "false"]
+            minifyEnabled true
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("WARNING: no release keystore found (keystore.properties / AIBRIEF_* env vars). The release build will be UNSIGNED and cannot be installed or uploaded.")
+            }
         }
     }
 }

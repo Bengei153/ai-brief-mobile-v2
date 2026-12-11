@@ -25,7 +25,8 @@ public final class ContentNotifier {
         String[][] defs = {
             {"articles", "New articles", "News, explainers and tool spotlights"},
             {"videos", "New videos", "Newly reviewed videos"},
-            {"tutorials", "New tutorials", "Step-by-step guides for AI tools"}
+            {"tutorials", "New tutorials", "Step-by-step guides for AI tools"},
+            {"updates", "App updates", "News and announcements about AI Brief"}
         };
         for (String[] d : defs) {
             NotificationChannel ch = new NotificationChannel(channelId(d[0]), d[1], NotificationManager.IMPORTANCE_DEFAULT);
@@ -63,6 +64,20 @@ public final class ContentNotifier {
 
     /** t = {key, endpoint, singular, plural, detailRoute, listRoute} */
     static void announce(Context ctx, String[] t, List<JSONObject> fresh) {
+        if ("updates".equals(t[0])) {
+            // Announcements read as the admin wrote them: their title and message, not "New update: ...".
+            int shown = Math.min(3, fresh.size());
+            for (int i = 0; i < shown; i++) {
+                JSONObject o = fresh.get(i);
+                String title = o.optString("title", "News from AI Brief");
+                String body = o.optString("message", "Tap to read it in AI Brief");
+                if (body.length() > 280) body = body.substring(0, 277) + "...";
+                String id = o.optString("id", title) + ":" + o.optInt("revision", 1);
+                post(ctx, "updates", ("updates" + id).hashCode(), title, body,
+                    new NotificationCompat.BigTextStyle().bigText(body), "/updates");
+            }
+            return;
+        }
         if (fresh.size() <= 3) {
             for (JSONObject o : fresh) {
                 String title = o.optString("title", "Something new on AI Brief");
@@ -84,6 +99,12 @@ public final class ContentNotifier {
     }
 
     static void sendTest(Context ctx, String key) {
+        if ("updates".equals(key)) {
+            post(ctx, "updates", 424243, "Test alert: news from AI Brief",
+                "This is how announcements will reach you. Tap to open Updates.",
+                new NotificationCompat.BigTextStyle().bigText("This is how announcements will reach you. Tap to open Updates."), "/updates");
+            return;
+        }
         String route = "videos".equals(key) ? "/videos" : "tutorials".equals(key) ? "/guides" : "/articles";
         String label = "videos".equals(key) ? "video" : "tutorials".equals(key) ? "tutorial" : "article";
         String body = "This is how AI Brief will let you know. Tap to open the latest " + label + "s.";

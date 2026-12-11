@@ -10,6 +10,8 @@ import { usePremiumStatus } from '../hooks/usePremiumStatus';
 import { PremiumUpsell } from '../components/PremiumUpsell';
 import { PromoRedeemBox } from '../components/PromoRedeemBox';
 import { useAuth } from '../store/authStore';
+import { isPlayBilling } from '../config/billing';
+import { hasPlaySubscription, openSubscriptionSettings } from '../billing/playBilling';
 
 // Doubles as the pricing page (no ?status=) and the landing page the payment provider
 // redirects back to after checkout (?status=success|failed|cancelled|pending).
@@ -22,6 +24,14 @@ export const PremiumPage: React.FC = () => {
   const status = searchParams.get('status');
   const { isAuthenticated } = useAuth();
   const { isPremium, expiresAt, isLoading, refetch } = usePremiumStatus();
+  // Premium can come from Google Play, the website, or a promo code. Only offer "Manage in Google Play" when there is a Play subscription.
+  const [playSub, setPlaySub] = React.useState(false);
+  React.useEffect(() => {
+    if (!isPlayBilling || !isPremium) return;
+    let alive = true;
+    void hasPlaySubscription().then((v) => { if (alive) setPlaySub(v); });
+    return () => { alive = false; };
+  }, [isPremium]);
 
   useEffect(() => {
     // A webhook can finish verifying a moment after the redirect lands — re-check every couple
@@ -94,7 +104,7 @@ export const PremiumPage: React.FC = () => {
           <h2 className="font-serif text-xl font-bold text-stone-800">You're Premium</h2>
           {expiresAt && (
             <p className="text-sm text-stone-500">
-              Renews {new Date(expiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+              {isPlayBilling ? 'Active until' : 'Renews'} {new Date(expiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           )}
           <Link
@@ -103,12 +113,20 @@ export const PremiumPage: React.FC = () => {
           >
             Build a project page
           </Link>
+          {isPlayBilling && playSub && (
+            <div>
+              <button type="button" onClick={() => void openSubscriptionSettings()} className="text-sm font-semibold text-emerald-800 underline underline-offset-2 cursor-pointer">
+                Manage subscription in Google Play
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <PremiumUpsell context="build a project page" />
       )}
 
-      {isAuthenticated && <PromoRedeemBox />}
+      {/* Promo codes are a website feature: the Google Play version does not take them. */}
+      {isAuthenticated && !isPlayBilling && <PromoRedeemBox />}
     </div>
   );
 };

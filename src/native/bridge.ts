@@ -1,8 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { VITE_API_BASE_URL } from '../api/client';
 
-export interface AlertPrefs { enabled: boolean; articles: boolean; videos: boolean; tutorials: boolean; }
-export type AlertKind = 'articles' | 'videos' | 'tutorials';
+export interface AlertPrefs { enabled: boolean; articles: boolean; videos: boolean; tutorials: boolean; updates: boolean; }
+export type AlertKind = 'articles' | 'videos' | 'tutorials' | 'updates';
 
 interface ContentAlertsPlugin {
   configure(options: AlertPrefs & { baseUrl: string }): Promise<void>;
@@ -24,7 +24,7 @@ export const hasNativeBridge = Capacitor.isNativePlatform();
 export const isNativeApp = hasNativeBridge || read('aibrief_force_native') === '1';
 
 const PREFS_KEY = 'aibrief_alert_prefs';
-const DEFAULT_PREFS: AlertPrefs = { enabled: false, articles: true, videos: true, tutorials: true };
+const DEFAULT_PREFS: AlertPrefs = { enabled: false, articles: true, videos: true, tutorials: true, updates: true };
 
 export const loadAlertPrefs = (): AlertPrefs => {
   try { return { ...DEFAULT_PREFS, ...JSON.parse(read(PREFS_KEY) || '{}') }; } catch { return { ...DEFAULT_PREFS }; }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, BellRing, CheckCircle2, GraduationCap, Newspaper, PlayCircle, RefreshCw, Send, Server, Smartphone } from 'lucide-react';
+import { AlertTriangle, BellRing, CheckCircle2, GraduationCap, Megaphone, Newspaper, PlayCircle, RefreshCw, Send, Server, Smartphone } from 'lucide-react';
 import {
   AlertKind, AlertPrefs, ContentAlerts, getLiveApiBase, getStoredApiBase, hasNativeBridge,
   loadAlertPrefs, saveAlertPrefs, setStoredApiBase, syncAlertsToNative,
@@ -9,6 +9,7 @@ const KINDS: Array<{ key: AlertKind; title: string; desc: string; icon: React.El
   { key: 'articles', title: 'Articles', desc: 'News, explainers and tool spotlights', icon: Newspaper },
   { key: 'videos', title: 'Videos', desc: 'Newly reviewed videos worth your time', icon: PlayCircle },
   { key: 'tutorials', title: 'Tutorials', desc: 'Step-by-step guides for AI tools', icon: GraduationCap },
+  { key: 'updates', title: 'App updates', desc: 'News and announcements about AI Brief', icon: Megaphone },
 ];
 
 const Switch: React.FC<{ checked: boolean; label: string; disabled?: boolean; onChange: (next: boolean) => void }> = ({ checked, label, disabled, onChange }) => (

@@ -42,6 +42,7 @@ export const CommentSection: React.FC<{ articleId: string }> = ({ articleId }) =
       onPost={async (body, imageUrl) => { await createMutation.mutateAsync({ body, imageUrl }); }}
       onDelete={(id) => deleteMutation.mutate(id)}
       isDeleting={deleteMutation.isPending}
+      contentLabel="article comment"
     />
   );
 };

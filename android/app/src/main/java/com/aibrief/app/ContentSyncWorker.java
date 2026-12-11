@@ -36,7 +36,9 @@ public class ContentSyncWorker extends Worker {
     private static final String[][] TYPES = {
         {"articles", "/articles", "article", "articles", "/articles/", "/articles"},
         {"videos", "/videos", "video", "videos", "/videos/", "/videos"},
-        {"tutorials", "/tutorials", "tutorial", "tutorials", "/tutorials/", "/guides"}
+        {"tutorials", "/tutorials", "tutorial", "tutorials", "/tutorials/", "/guides"},
+        // Admin announcements: GET /api/announcements returns everything live. An edited one gets a new revision.
+        {"updates", "/announcements", "update", "updates", "/updates/", "/updates"}
     };
 
     public ContentSyncWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -96,6 +98,7 @@ public class ContentSyncWorker extends Worker {
                     if (o == null) continue;
                     String id = o.optString("id", o.optString("slug", ""));
                     if (id.isEmpty()) continue;
+                    if ("updates".equals(t[0])) id = id + ":" + o.optInt("revision", 1);
                     current.add(id);
                     if (seen.add(id) && hasBaseline) fresh.add(o);
                 }

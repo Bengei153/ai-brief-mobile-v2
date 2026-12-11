@@ -41,6 +41,7 @@ export const ShowcaseCommentSection: React.FC<{ showcasePostId: string }> = ({ s
       onPost={async (body, imageUrl) => { await createMutation.mutateAsync({ body, imageUrl }); }}
       onDelete={(id) => deleteMutation.mutate(id)}
       isDeleting={deleteMutation.isPending}
+      contentLabel="community comment"
     />
   );
 };

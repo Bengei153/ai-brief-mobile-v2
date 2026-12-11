@@ -47,6 +47,7 @@ public class ContentAlertsPlugin extends Plugin {
             .putBoolean("articles", Boolean.TRUE.equals(call.getBoolean("articles", true)))
             .putBoolean("videos", Boolean.TRUE.equals(call.getBoolean("videos", true)))
             .putBoolean("tutorials", Boolean.TRUE.equals(call.getBoolean("tutorials", true)))
+            .putBoolean("updates", Boolean.TRUE.equals(call.getBoolean("updates", true)))
             .apply();
         ContentNotifier.ensureChannels(getContext());
         if (enabled && !base.isEmpty()) {

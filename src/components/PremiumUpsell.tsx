@@ -3,9 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Sparkles, Loader2, Check } from 'lucide-react';
 import { initiatePremiumCheckout } from '../api/premium';
+import { isPlayBilling } from '../config/billing';
+import { getPremiumPrice, isBillingAvailable, playBillingEnabled, purchasePremium, syncPlayPurchases } from '../billing/playBilling';
+import { useAuth } from '../store/authStore';
 
 interface PremiumUpsellProps {
   /** What they were trying to do, worked into the headline — e.g. "build a project page", "chat with Mark". */
@@ -15,6 +20,51 @@ interface PremiumUpsellProps {
 export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context }) => {
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  // ---- Google Play Billing (Play Store build) ----
+  const [price, setPrice] = useState<string | null>(null);
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isPlayBilling) return;
+    let alive = true;
+    (async () => {
+      const ok = await isBillingAvailable();
+      if (!alive) return;
+      setAvailable(ok);
+      if (ok) setPrice(await getPremiumPrice());
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const finishPlayAttempt = async (outcome: Awaited<ReturnType<typeof purchasePremium>>) => {
+    if (outcome.status === 'success') {
+      setNote('You are Premium. Welcome!');
+      await queryClient.invalidateQueries({ queryKey: ['premium-status'] });
+    } else if (outcome.status === 'pending') {
+      setNote('Your payment is pending. Premium turns on automatically as soon as Google Play confirms it.');
+    } else if (outcome.status === 'error') {
+      setError(outcome.message);
+    }
+  };
+
+  const handlePlayUpgrade = async () => {
+    if (!user) return;
+    setError(null); setNote(null); setIsRedirecting(true);
+    await finishPlayAttempt(await purchasePremium(user.id));
+    setIsRedirecting(false);
+  };
+
+  const handleRestore = async () => {
+    setError(null); setNote(null); setIsRedirecting(true);
+    const restored = await syncPlayPurchases();
+    if (restored) { setNote('Subscription restored.'); await queryClient.invalidateQueries({ queryKey: ['premium-status'] }); }
+    else setNote('No active subscription was found for this Google account.');
+    setIsRedirecting(false);
+  };
 
   const handleUpgrade = async () => {
     setError(null);
@@ -58,6 +108,28 @@ export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context }) => {
         </li>
       </ul>
 
+      {isPlayBilling ? (
+        <div className="space-y-3">
+          {!playBillingEnabled() || available === false ? (
+            <p className="text-sm text-stone-600">Premium is bought in the AI Brief Android app from Google Play. Open the app on your phone to subscribe.</p>
+          ) : !user ? (
+            <Link to="/login" state={{ from: '/premium' }} className="block w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-6 rounded-xl shadow-md text-center">Sign in to subscribe</Link>
+          ) : (
+            <>
+              <button
+                onClick={handlePlayUpgrade}
+                disabled={isRedirecting || available === null}
+                className="w-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-75 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isRedirecting ? (<><Loader2 className="w-4 h-4 animate-spin" /><span>Working with Google Play...</span></>) : (<span>{price ? `Subscribe for ${price} / month` : 'Subscribe with Google Play'}</span>)}
+              </button>
+              <button onClick={handleRestore} disabled={isRedirecting} className="text-sm font-semibold text-emerald-800 underline underline-offset-2 cursor-pointer">Restore purchases</button>
+              <p className="text-xs text-stone-500 leading-relaxed">Billed monthly through Google Play. Renews automatically until you cancel; cancel any time in Google Play, then Payments and subscriptions, then Subscriptions.</p>
+            </>
+          )}
+          {note && <p className="text-sm font-semibold text-emerald-800" role="status">{note}</p>}
+        </div>
+      ) : (
       <button
         onClick={handleUpgrade}
         disabled={isRedirecting}
@@ -72,6 +144,7 @@ export const PremiumUpsell: React.FC<PremiumUpsellProps> = ({ context }) => {
           <span>Upgrade to Premium</span>
         )}
       </button>
+      )}
 
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>

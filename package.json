@@ -1,22 +1,25 @@
 {
   "name": "ai-brief-frontend",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/check-env.mjs",
     "build": "vite build",
+    "prebuild:play": "node scripts/check-env.mjs play",
+    "build:play": "vite build --mode play",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.3",
-    "@capacitor/app": "^6.0.3",
-    "@capacitor/browser": "^6.0.6",
-    "@capacitor/core": "^6.2.3",
-    "@capacitor/haptics": "^6.0.3",
-    "@capacitor/splash-screen": "^6.0.4",
-    "@capacitor/status-bar": "^6.0.3",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "@capgo/native-purchases": "8.11.2",
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",
@@ -29,7 +32,7 @@
     "react-router-dom": "^6.26.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.3",
+    "@capacitor/cli": "^8.0.0",
     "@types/node": "^22.14.0",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",

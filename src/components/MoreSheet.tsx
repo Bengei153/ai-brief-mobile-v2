@@ -1,9 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award, BarChart3, BellRing, BookOpen, Bookmark, Crown, Layers, LogOut, Moon, Newspaper, PlayCircle,
-  GraduationCap, Rocket, ShieldAlert, Sliders, Sun, Users, X, Wallet,
+  Award, BarChart3, BellRing, BookOpen, Bookmark, Crown, Layers, LogOut, Megaphone, Moon, Newspaper, PlayCircle,
+  GraduationCap, Rocket, Share2, ShieldAlert, Sliders, Sun, Users, X, Wallet,
 } from 'lucide-react';
+import { useAnnouncements } from '../hooks/useAnnouncements';
+import { shareApp } from '../lib/shareApp';
+import { APP_VERSION } from '../config/app';
 
 interface Tile { to: string; label: string; hint: string; icon: React.ElementType; tone: string; }
 
@@ -34,6 +37,14 @@ interface MoreSheetProps {
 export const MoreSheet: React.FC<MoreSheetProps> = ({ open, onClose, isActive, user, isDark, onToggleTheme, onLogout }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ startY: 0, dy: 0, active: false });
+  const { unseenCount } = useAnnouncements();
+  const [shareNote, setShareNote] = useState('');
+  const onShare = async () => {
+    const result = await shareApp();
+    if (result === 'copied') setShareNote('Link copied');
+    else if (result === 'failed') setShareNote('Could not share');
+    if (result === 'copied' || result === 'failed') window.setTimeout(() => setShareNote(''), 2500);
+  };
 
   // Drag the handle (or the header) down to dismiss, like any native bottom sheet.
   useEffect(() => {
@@ -112,6 +123,13 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({ open, onClose, isActive, u
           {user && (
             <Link to="/my-pages" onClick={onClose} className="m-row"><Layers size={19} aria-hidden="true" /><span>My pages</span></Link>
           )}
+          <Link to="/updates" onClick={onClose} className="m-row">
+            <Megaphone size={19} aria-hidden="true" /><span>Updates</span>
+            {unseenCount > 0 && <span className="m-badge" aria-label={`${unseenCount} new`}>{unseenCount}</span>}
+          </Link>
+          <button type="button" className="m-row m-row--button" onClick={onShare}>
+            <Share2 size={19} aria-hidden="true" /><span>{shareNote || 'Share AI Brief'}</span>
+          </button>
           <Link to="/alerts" onClick={onClose} className="m-row"><BellRing size={19} aria-hidden="true" /><span>Content alerts</span></Link>
           {user && (
             <Link to="/settings" onClick={onClose} className="m-row"><Sliders size={19} aria-hidden="true" /><span>Interests</span></Link>
@@ -125,6 +143,13 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({ open, onClose, isActive, u
             <span className={`m-switch ${isDark ? 'is-on' : ''}`} aria-hidden="true"><i /></span>
           </button>
         </div>
+
+        <nav className="m-sheet__legal" aria-label="About">
+          <Link to="/privacy" onClick={onClose}>Privacy</Link>
+          <Link to="/terms" onClick={onClose}>Terms</Link>
+          {user && <Link to="/delete-account" onClick={onClose}>Delete account</Link>}
+          <span>v{APP_VERSION}</span>
+        </nav>
 
         <div className="m-sheet__account">
           {user ? (

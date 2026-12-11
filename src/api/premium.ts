@@ -48,3 +48,16 @@ export const getPremiumSubscribers = async (): Promise<PremiumSubscriber[]> => {
   const response = await apiClient.get<PremiumSubscriber[]>('/premium/subscribers');
   return response.data;
 };
+
+/**
+ * Google Play Billing: after a purchase on the phone, ask the server to verify it with Google and grant Premium.
+ * Safe to call again with the same token (the server is idempotent), which is how restoring works.
+ */
+export const verifyGooglePlayPurchase = async (productId: string, purchaseToken: string): Promise<SubscriptionStatus> => {
+  if (isDemoMode()) {
+    await simulateNetworkDelay();
+    throw new Error('Google Play purchases are not simulated in demo mode.');
+  }
+  const response = await apiClient.post<SubscriptionStatus>('/premium/google-play/verify', { productId, purchaseToken });
+  return response.data;
+};

@@ -78,3 +78,35 @@ export const deleteAnnouncement = async (id: string): Promise<void> => {
   if (isDemoMode()) return demoUnsupported();
   await apiClient.delete(`/announcements/${id}`);
 };
+
+// ---------------------------------------------------------------------------------------------
+// What the app itself shows to everyone (signed in or not): GET /api/announcements = everything live now.
+// `revision` goes up whenever an admin edits an announcement, so an edited one shows again.
+// ---------------------------------------------------------------------------------------------
+
+export interface LiveAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  kind: AnnouncementKind;
+  imageUrl: string | null;
+  buttonLabel: string | null;
+  buttonUrl: string | null;
+  showAsPopup: boolean;
+  revision: number;
+  publishedAt: string;
+}
+
+export const getLiveAnnouncements = async (): Promise<LiveAnnouncement[]> => {
+  if (isDemoMode()) {
+    await simulateNetworkDelay();
+    return [{
+      id: 'demo-announcement', title: 'Welcome to the AI Brief app', kind: 'NewFeature', imageUrl: null,
+      message: 'Spotlight, comments and every section of the website are now in your pocket. Tap Updates any time to see what is new.',
+      buttonLabel: 'Explore tools', buttonUrl: 'https://ai-brief.space/tools', showAsPopup: true, revision: 1,
+      publishedAt: new Date().toISOString(),
+    }];
+  }
+  const response = await apiClient.get<LiveAnnouncement[]>('/announcements');
+  return Array.isArray(response.data) ? response.data : [];
+};

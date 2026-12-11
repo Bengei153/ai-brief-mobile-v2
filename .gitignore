@@ -22,3 +22,17 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# --- Secrets and build output: NEVER commit these ---
+*.jks
+*.keystore
+android/keystore.properties
+.env.local
+.env.*.local
+*.apk
+*.aab
+android/app/release/
+android/app/build/
+android/build/
+android/.gradle/
+review-home.png

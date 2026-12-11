@@ -10,6 +10,10 @@ import { BellRing, BookOpen, ChevronLeft, Compass, Home, Layers, LayoutGrid, Shi
 import { StreakBadge } from './StreakBadge';
 import { NotificationBell } from './NotificationBell';
 import { MoreSheet } from './MoreSheet';
+import { AnnouncementPopup } from './AnnouncementPopup';
+import { OfflineBanner } from './OfflineBanner';
+import { PlayBillingSync } from './PlayBillingSync';
+import { useAnnouncements } from '../hooks/useAnnouncements';
 import { useExperience, useNavigationDialog } from '../hooks/useExperience';
 
 type ThemeMode = 'light' | 'dark';
@@ -31,7 +35,7 @@ const TABS = [
 ] as const;
 
 // Top-level screens show the brand; deeper screens (an article, a video, a post) show a back button instead.
-const TOP_LEVEL = new Set(['/', '/articles', '/courses', '/videos', '/guides', '/tools', '/make-money', '/projects', '/showcase', '/benchmarks', '/premium', '/bookmarks', '/alerts', '/me', '/settings', '/login', '/register', '/admin', '/my-pages', '/create']);
+const TOP_LEVEL = new Set(['/', '/articles', '/courses', '/videos', '/guides', '/tools', '/make-money', '/projects', '/showcase', '/benchmarks', '/premium', '/bookmarks', '/alerts', '/me', '/settings', '/login', '/register', '/admin', '/my-pages', '/create', '/updates', '/privacy', '/terms', '/delete-account']);
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
@@ -39,6 +43,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const location = useLocation();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const { unseenCount } = useAnnouncements();
   useExperience(location.pathname);
   useNavigationDialog(isMoreOpen, () => setIsMoreOpen(false));
   useEffect(() => { setIsMoreOpen(false); }, [location.pathname]);
@@ -99,6 +104,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <div key={location.pathname} className="m-page">{children}</div>
       </main>
 
+      <OfflineBanner />
+      <PlayBillingSync />
+      <AnnouncementPopup />
       <MoreSheet
         open={isMoreOpen}
         onClose={() => setIsMoreOpen(false)}
@@ -117,8 +125,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <span>{tab.label}</span>
           </Link>
         ))}
-        <button type="button" className={`m-tab ${indicatorIndex === TABS.length ? 'is-active' : ''}`} onClick={() => setIsMoreOpen(true)} aria-label="More: all sections and settings" aria-haspopup="dialog" aria-controls="mobile-navigation">
-          <LayoutGrid size={21} strokeWidth={indicatorIndex === TABS.length ? 2.3 : 1.9} aria-hidden="true" />
+        <button type="button" className={`m-tab ${indicatorIndex === TABS.length ? 'is-active' : ''}`} onClick={() => setIsMoreOpen(true)} aria-label={unseenCount > 0 ? `More: all sections and settings, ${unseenCount} new update${unseenCount === 1 ? '' : 's'}` : 'More: all sections and settings'} aria-haspopup="dialog" aria-controls="mobile-navigation">
+          <span className="m-tab__icon">
+            <LayoutGrid size={21} strokeWidth={indicatorIndex === TABS.length ? 2.3 : 1.9} aria-hidden="true" />
+            {unseenCount > 0 && <i className="m-dot" aria-hidden="true" />}
+          </span>
           <span>More</span>
         </button>
       </nav>
