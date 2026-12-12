@@ -11,6 +11,7 @@ import { getTutorials } from '../api/tutorials';
 import { ContentState } from '../components/ContentState';
 import { ToolCard } from '../components/ToolCard';
 import { SpotlightCard } from '../components/SpotlightCard';
+import { PageTip } from '../components/PageTip';
 import { TutorialCard } from '../components/TutorialCard';
 import { AlertCircle, ArrowRight, Award, GraduationCap, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 
@@ -71,6 +72,10 @@ export const ToolsPage: React.FC = () => {
 
   return (
     <div className="directory-page animate-in fade-in duration-200">
+      <PageTip id="tools" title="How to use the directory">
+        Pick a field to see tools for that goal, or search by name. The Spotlight tool is hand-picked; "Visit" opens the tool's own site.
+      </PageTip>
+
       {/* Today's spotlight first: it is the reason most people open this tab. */}
       {(isLoading || spotlightTool) && !searchQuery && !activeCategory && <SpotlightCard tool={spotlightTool} isLoading={isLoading} />}
 

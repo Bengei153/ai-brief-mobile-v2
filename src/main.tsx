@@ -23,6 +23,7 @@ import './styles/benchmarks.css';
 import './styles/studio.css';
 import './styles/native.css';
 import './styles/mobile-premium.css';
+import './styles/ux-refresh.css';
 import App from './App';
 
 const rootElement = document.getElementById('root');

@@ -15,6 +15,7 @@ import { OfflineBanner } from './OfflineBanner';
 import { PlayBillingSync } from './PlayBillingSync';
 import { useAnnouncements } from '../hooks/useAnnouncements';
 import { useExperience, useNavigationDialog } from '../hooks/useExperience';
+import { trackSiteVisit } from '../api/analytics';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -47,6 +48,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   useExperience(location.pathname);
   useNavigationDialog(isMoreOpen, () => setIsMoreOpen(false));
   useEffect(() => { setIsMoreOpen(false); }, [location.pathname]);
+  // One "visit" per app session, for the admin analytics.
+  useEffect(() => { trackSiteVisit(); }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

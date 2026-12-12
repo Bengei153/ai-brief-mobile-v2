@@ -20,6 +20,8 @@ import { ContentState } from '../components/ContentState';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { LearningProgress } from '../components/LearningProgress';
 import { DiscoveryPaths } from '../components/DiscoveryPaths';
+import { OnboardingChecklist } from '../components/OnboardingChecklist';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { NewsletterSignup } from '../components/NewsletterSignup';
 import { Reveal } from '../components/Reveal';
 
@@ -62,6 +64,7 @@ const CardSkeleton: React.FC = () => (
 
 export const HomePage: React.FC = () => {
   const { user, bookmarks } = useAuth();
+  const { isVisible: showGuide } = useOnboarding();
 
   const articlesQ = useQuery({ queryKey: ['recent-articles'], queryFn: () => getArticles({ pageSize: 6, pageNumber: 1 }) });
   const toolsQ = useQuery({ queryKey: ['featured-tools'], queryFn: () => getAiTools(true) });
@@ -139,7 +142,8 @@ export const HomePage: React.FC = () => {
         <SpotlightCard tool={featuredTool} isLoading={toolsQ.isLoading} />
       </Reveal>
 
-      <LearningProgress />
+      {/* Members see one thing at a time: the quick-start guide until they hide it, then their progress. */}
+      {user && (showGuide ? <OnboardingChecklist /> : <LearningProgress />)}
 
       {user && picked.length > 0 && (
         <Reveal as="section" className="m-section">
@@ -161,7 +165,7 @@ export const HomePage: React.FC = () => {
         )}
       </Reveal>
 
-      <Reveal className="m-block"><DiscoveryPaths /></Reveal>
+      {!user && <Reveal className="m-block"><DiscoveryPaths /></Reveal>}
 
       <Reveal as="section" className="m-section">
         <SectionHead title="Go deeper, at your pace" icon={GraduationCap} to="/courses" action="All courses" />
@@ -204,6 +208,7 @@ export const HomePage: React.FC = () => {
         <NewsletterSignup />
       </Reveal>
 
+      {!user && (
       <Reveal as="section" className="m-cta">
         <p className="m-cta__kicker">Join the community</p>
         <h2 className="font-serif">Stay ahead on the frontier.</h2>
@@ -213,6 +218,7 @@ export const HomePage: React.FC = () => {
           <Link to="/guides" className="m-btn m-btn--ghost-light">Start a guide</Link>
         </div>
       </Reveal>
+      )}
     </div>
   );
 };
