@@ -10,6 +10,7 @@ import { AuthProvider } from './store/authStore';
 import { Layout } from './components/Layout';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import { NativeShell } from './components/NativeShell';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
@@ -79,11 +80,8 @@ const DeleteAccountPage = lazy(() => import('./pages/DeleteAccountPage').then((m
 const AlertsPage = lazy(() => import('./pages/AlertsPage').then((module) => ({ default: module.AlertsPage })));
 
 const RouteLoader = () => (
-  <div className="flex min-h-[45vh] items-center justify-center">
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-stone-200 bg-white px-6 py-5 shadow-sm">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
-      <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Loading workspace</p>
-    </div>
+  <div className="route-loader" role="status" aria-label="Loading page">
+    <span /><span /><span />
   </div>
 );
 
@@ -100,6 +98,7 @@ const ScrollToTop = () => {
 export default function App() {
   return (
     <ErrorBoundary>
+      <UpdatePrompt />
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ScrollToTop />
