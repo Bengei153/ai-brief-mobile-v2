@@ -8,6 +8,7 @@ export const UpdatePrompt = () => {
   const [version, setVersion] = useState('');
 
   useEffect(() => {
+    if ((import.meta as any).env.MODE === 'play') return; // Google Play handles its own updates
     if (Capacitor.getPlatform() !== 'android') return;
     Promise.all([App.getInfo(), apiClient.get('/app/latest')])
       .then(([info, { data }]) => { if (data?.versionCode > Number(info.build)) setVersion(data.versionName); })

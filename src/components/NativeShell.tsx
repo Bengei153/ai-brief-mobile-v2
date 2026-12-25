@@ -15,6 +15,9 @@ import {
 const PULL_THRESHOLD = 76;
 const tap = () => { if (hasNativeBridge) Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined); };
 const routeFromUrl = (url?: string | null) => {
+  // Article links from the website or a share open the matching screen.
+  const web = url?.match(/^https:\/\/(?:ai-brief\.space|ainews-6bc7\.onrender\.com\/share)(\/articles\/[^/?#]+)/);
+  if (web) return web[1];
   if (!url || !url.startsWith('aibrief://open')) return null;
   const route = url.replace(/^aibrief:\/\/open/, '');
   return route.startsWith('/') ? route : '/';
