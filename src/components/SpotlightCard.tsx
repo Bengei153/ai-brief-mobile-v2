@@ -68,9 +68,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({ tool, isLoading = 
       )}
 
       <div className="m-spotlight__actions">
-        <a className="m-spotlight__cta m-spotlight__cta--solid" href={tool.websiteUrl} target="_blank" rel="noopener noreferrer">
-          Open {tool.name}<ExternalLink size={15} aria-hidden="true" />
-        </a>
+        <Link className="m-spotlight__cta m-spotlight__cta--solid" to={`/tools/${tool.slug}`}>Explore {tool.name}</Link>
         <Link className="m-spotlight__cta" to="/tools">All tools<ArrowRight size={15} aria-hidden="true" /></Link>
       </div>
     </section>
