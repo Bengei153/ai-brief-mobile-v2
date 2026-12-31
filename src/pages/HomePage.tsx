@@ -143,6 +143,7 @@ export const HomePage: React.FC = () => {
       </Reveal>
 
       {/* Members see one thing at a time: the quick-start guide until they hide it, then their progress. */}
+      {user && <Link className="today-link" to="/today">Today’s 3-minute brief</Link>}
       {user && (showGuide ? <OnboardingChecklist /> : <LearningProgress />)}
 
       {user && picked.length > 0 && (
